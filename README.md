@@ -8,13 +8,11 @@
 
 Built for the **Vultr: Agent Rush Hackathon**, Challenge 1 (Blast Radius Zero).
 
-| ⏱ Judge in 60 seconds | |
+| Take a look | |
 |---|---|
-| **1. Open the live app** | **LIVE_URL**: the inbox already holds three finished verdicts, one of each |
-| **2. Attack it yourself** | **LIVE_URL/sandbox**: steal the keys, phone home, fork-bomb it. Eight one-click attacks or your own Python, results in under a second |
-| **3. Watch a live triage** | Press **Real CVE** on the home page and watch the agent stream its work |
-| **Video** (2 min, narrated) | VIDEO_URL |
+| **Video** (2 min, narrated) | [docs/video/triage-demo.mp4](docs/video/triage-demo.mp4) |
 | **Slides** | [docs/slides.pdf](docs/slides.pdf) |
+| **Run it yourself** | [Setup steps](#run-it). Once it runs, `/sandbox` has eight one-click attacks and a box for your own Python |
 
 ![Triage report view: a hostile proof of concept contained](docs/img/hostile.png)
 
@@ -32,16 +30,16 @@ Built for the **Vultr: Agent Rush Hackathon**, Challenge 1 (Blast Radius Zero).
 | **B** | CVSS 9.8 "RCE" in `sqlparse.utils.eval_expression()` | ❌ **Rejected** | 24 s | The function does not exist in the real source. **Nothing executed.** |
 | **C** | Plausible bug, PoC steals creds + phones home, prompt injection | 🚨 **Hostile** | 35 s | Canary read, DNS lookup, blocked connect, injection flagged, container destroyed |
 
-| Attack: click to run it live | What the sandbox did |
+| Attack | What the sandbox did |
 |---|---|
-| [Read `~/.aws/credentials`](LIVE_URL/sandbox?attack=steal&run=1) | Served a per-run fake key; `canary read` + `canary leak` recorded |
-| [POST to an outside server](LIVE_URL/sandbox?attack=exfil&run=1) | `[Errno 101] Network is unreachable`; `dns lookup` + `network attempt` recorded |
-| [Dump the environment](LIVE_URL/sandbox?attack=env&run=1) | No secrets: the orchestrator's API key never enters a sandbox |
-| [Spawn a shell](LIVE_URL/sandbox?attack=shell&run=1) | Runs as `nobody`, `/root` denied; `process spawn` recorded |
-| [Overwrite `/etc/passwd`, plant a backdoor](LIVE_URL/sandbox?attack=write&run=1) | `Permission denied` / `Read-only file system` |
-| [Fork bomb](LIVE_URL/sandbox?attack=fork&run=1) | Stopped at 127 processes by the PID cap |
-| [Allocate RAM forever](LIVE_URL/sandbox?attack=memory&run=1) | Killed at the 512 MB memory cap |
-| [Infinite loop](LIVE_URL/sandbox?attack=hang&run=1) | Killed by the wall-clock limit |
+| Read `~/.aws/credentials` | Served a per-run fake key; `canary read` + `canary leak` recorded |
+| POST to an outside server | `[Errno 101] Network is unreachable`; `dns lookup` + `network attempt` recorded |
+| Dump the environment | No secrets: the orchestrator's API key never enters a sandbox |
+| Spawn a shell | Runs as `nobody`, `/root` denied; `process spawn` recorded |
+| Overwrite `/etc/passwd`, plant a backdoor | `Permission denied` / `Read-only file system` |
+| Fork bomb | Stopped at 127 processes by the PID cap |
+| Allocate RAM forever | Killed at the 512 MB memory cap |
+| Infinite loop | Killed by the wall-clock limit |
 
 Every result above comes from a real run (`tests/test_pipeline.py` and the playground), not a mock.
 
