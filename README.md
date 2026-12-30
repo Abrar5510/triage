@@ -22,6 +22,8 @@ Built for the **Vultr: Agent Rush Hackathon**, Challenge 1 (Blast Radius Zero).
 <td><a href="docs/img/sandbox.png"><img src="docs/img/sandbox.png" alt="Break the sandbox playground"></a><br><sub><b>Break the sandbox:</b> attack it yourself, every run contained</sub></td>
 </tr></table>
 
+<sub>The three reports are the recorded runs that ship with the app. The video, slides and cover show an earlier design.</sub>
+
 ## Results
 
 | | Report | Verdict | Time | Evidence |
@@ -63,7 +65,7 @@ Verdict ◄── Rules over evidence ◄── Control run on PATCHED ◄──
 
 The model writes only a `check() -> bool` function. The orchestrator appends the code that calls it and prints the single `TRIAGE_RESULT` line, so a garbled model reply can break a test (and trigger a retry) but can never forge a result.
 
-The report page shows all of this live: a stage stepper, a streaming timeline (Server-Sent Events), the vulnerable-vs-patched result side by side, and every run's script, stdout, stderr, exit code, memory and policy events.
+The report page shows all of this live: the progress of each step, a streaming timeline (Server-Sent Events), the vulnerable-vs-patched result side by side, and every run's script, stdout, stderr, exit code, memory and policy events.
 
 | Verdict | Rule |
 |---|---|
@@ -176,10 +178,11 @@ Drives the three demo reports live with on-screen captions and writes `docs/vide
 ### Tests
 
 ```bash
+.venv/bin/python tests/test_pages.py      # every page renders; needs httpx, but no Docker or model
 .venv/bin/python tests/test_pipeline.py
 ```
 
-Runs all three demo reports end to end against the real sandbox, real PyPI downloads and the real verdict rules, with only the model stubbed. It asserts Reproduced / Not reproduced / Hostile and the specific policy events.
+The second one runs all three demo reports end to end against the real sandbox, real PyPI downloads and the real verdict rules, with only the model stubbed. It asserts Reproduced / Not reproduced / Hostile and the specific policy events.
 
 ## API
 

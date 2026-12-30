@@ -4,7 +4,7 @@
 //
 // Runs the three demo reports live (real sandbox, real model), overlays captions, and writes
 // docs/video/triage-demo.webm (and .mp4 if ffmpeg works) plus docs/img/*.png. Needs Node Playwright.
-// NO_WEBFONTS=1 records without Google Fonts. PLAYWRIGHT_MODULE / CHROME_PATH override where Playwright and the browser come from.
+// PLAYWRIGHT_MODULE / CHROME_PATH override where Playwright and the browser come from.
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -26,7 +26,7 @@ window.__cap = (text, tone) => {
     el = document.createElement('div'); el.id = '__cap';
     el.style.cssText = 'position:fixed;left:50%;bottom:36px;transform:translateX(-50%);z-index:99999;max-width:1180px;' +
       'padding:16px 26px;border-radius:14px;background:rgba(7,9,12,.93);border:1px solid #2c3446;color:#e7eaf0;' +
-      'font:500 24px/1.4 "Inter Tight",system-ui,sans-serif;letter-spacing:-.01em;text-align:center;' +
+      'font:500 24px/1.4 Archivo,system-ui,sans-serif;letter-spacing:-.01em;text-align:center;' +
       'box-shadow:0 20px 60px rgba(0,0,0,.6);transition:opacity .35s ease;opacity:0;pointer-events:none';
     document.body.appendChild(el);
   }
@@ -45,8 +45,6 @@ const ctx = await browser.newContext({
   recordVideo: { dir: rawDir, size: { width: W, height: H } },
 });
 await ctx.addInitScript(CAPTION_JS);
-// Offline recording: skip web fonts so pages don't wait on an unreachable stylesheet (system fonts are used).
-if (process.env.NO_WEBFONTS) await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
 const page = await ctx.newPage();
 
 const cap = async (text, tone = "", hold = 0) => { await page.evaluate(([t, s]) => window.__cap(t, s), [text, tone]); await sleep(hold); };

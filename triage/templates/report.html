@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% block title %}#{{ r.id }} {{ r.title or 'Report' }} · Triage{% endblock %}
+{% block title %}{{ r.title or 'Report' }} - Triage{% endblock %}
 {% block main %}
 <div id="panel" data-id="{{ r.id }}" data-live="{{ 'no' if r.status == 'done' else 'yes' }}">
 {% include "_panel.html" %}
 </div>
+<p id="live" class="sr-only" role="status"></p>
 {% endblock %}
 {% block scripts %}
 <script>
@@ -17,8 +18,11 @@
     pending = true;
     try {
       const open = [...panel.querySelectorAll("details[open]")].map(d => d.dataset.key);
-      const html = await (await fetch(`/reports/${id}/panel`)).text();
-      panel.innerHTML = html;
+      const answer = await fetch(`/reports/${id}/panel`);
+      if (!answer.ok) return;
+      panel.innerHTML = await answer.text();
+      const verdict = panel.querySelector(".verdict h2").textContent, live = document.getElementById("live");
+      if (live.textContent !== verdict) live.textContent = verdict;
       open.forEach(k => { const d = panel.querySelector(`details[data-key="${k}"]`); if (d) d.open = true; });
     } finally { pending = false; }
   };

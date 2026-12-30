@@ -1,20 +1,15 @@
 {% extends "base.html" %}
-{% block title %}Submit report · Triage{% endblock %}
+{% block title %}Submit a report - Triage{% endblock %}
 {% block main %}
-<div class="section-head">
-  <h1 class="h1-sm">Submit a vulnerability report</h1>
-  <p>Paste a report about a Python package on PyPI, exactly as it arrived. Any attached proof of concept runs only inside the sandbox.</p>
-</div>
-<div class="pick">
-  {% for key, s in samples.items() %}
-  <a href="/submit?sample={{ key }}" class="chip {{ 'on' if chosen == key }}">{{ s[1] }}</a>
-  {% endfor %}
-</div>
-<form method="post" action="/submit" class="submit-form">
-  <textarea name="text" rows="22" required maxlength="20000" placeholder="# Title&#10;&#10;Package: …&#10;Affected versions: …&#10;&#10;Steps to reproduce…" aria-label="Report text">{{ text }}</textarea>
-  <div class="submit-row">
-    <span class="hint">Python / PyPI only · max 20,000 characters · <kbd>⌘</kbd><kbd>Enter</kbd> to submit</span>
-    <button class="btn"><span class="btn-label">Start triage →</span></button>
-  </div>
+<header class="report-head">
+  <h1>Submit a report</h1>
+  <p>It must be about a Python package on PyPI. Paste it exactly as it arrived. Any attached code runs only inside the sandbox.</p>
+</header>
+<form method="post" action="/submit" class="write">
+  <label for="text">Report text</label>
+  <p class="quiet" id="text-help">Up to 20,000 characters. Start from a sample:
+    {% for key, s in samples.items() %}<a href="/submit?sample={{ key }}" {% if chosen == key %}aria-current="true"{% endif %}>{{ s[1] }}</a>{{ ', ' if not loop.last }}{% endfor %}.</p>
+  <textarea id="text" name="text" rows="20" required maxlength="20000" aria-describedby="text-help" placeholder="# Title&#10;&#10;Package: …&#10;Affected versions: …&#10;&#10;Steps to reproduce…">{{ text }}</textarea>
+  <button class="btn">Check it</button>
 </form>
 {% endblock %}

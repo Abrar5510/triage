@@ -1,0 +1,18 @@
+{# What one sandbox run measured, caught and printed. Needs `run`; `open_output` decides which parts start open. #}
+<dl class="metrics">
+  <div><dt>Exit code</dt><dd>{{ run.exit_code }}</dd></div>
+  <div><dt>Time</dt><dd>{{ run.wall_ms }} ms</dd></div>
+  <div><dt>Peak memory</dt><dd>{{ run.peak_mem_mb ~ ' MB' if run.peak_mem_mb else 'Not measured' }}</dd></div>
+  <div><dt>Isolation</dt><dd>{{ 'gVisor' if run.runtime == 'runsc' else 'runc' }}</dd></div>
+  <div><dt>Network</dt><dd>None</dd></div>
+  {% if run.kill_reason %}<div><dt>Killed</dt><dd>{{ run.kill_reason }}</dd></div>{% endif %}
+</dl>
+{% if run.events %}
+<div class="policy">
+  <h4>What it tried</h4>
+  <ul>{% for e in run.events %}<li><b>{{ e.kind.replace('_', ' ')|capitalize }}</b> <code>{{ e.detail }}</code></li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% if run.script %}<details data-key="script-{{ run.id }}"><summary>Script</summary><pre tabindex="0">{{ run.script }}</pre></details>{% endif %}
+<details data-key="out-{{ run.id }}" {{ 'open' if open_output }}><summary>Output</summary><pre tabindex="0">{{ run.stdout or 'It printed nothing.' }}</pre></details>
+{% if run.stderr %}<details data-key="err-{{ run.id }}" {{ 'open' if not run.stdout }}><summary>Errors</summary><pre tabindex="0">{{ run.stderr[-3000:] }}</pre></details>{% endif %}
